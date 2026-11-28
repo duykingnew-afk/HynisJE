@@ -1,0 +1,53 @@
+name: Build IPA
+
+# Builds one unsigned iOS IPA and uploads it as a downloadable artifact (Actions run > Artifacts).
+# Runs on pushes to this branch, and on demand from the Actions tab (Run workflow).
+
+on:
+  push:
+    branches:
+      - ely-login-and-background
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build unsigned IPA
+    runs-on: macos-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install build dependencies
+        run: |
+          brew install ldid make cmake vulkan-headers spirv-tools
+          # The Makefile looks for JDK 8 through java_home, so it has to be the cask.
+          brew install --cask temurin@8
+
+      - name: Setup glslang
+        continue-on-error: true
+        run: |
+          cd Natives/external/MobileGL/3rdparty/glslang
+          ./update_glslang_sources.py
+
+      - name: Build IPA
+        run: |
+          export PATH=/opt/homebrew/bin:$PATH
+          gmake -j$(sysctl -n hw.ncpu) package PLATFORM=2
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: HynisJE-unsigned-ipa
+          path: artifacts/io.github.congcq.hynis-*-ios.ipa
+          if-no-files-found: error
+          retention-days: 30
