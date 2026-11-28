@@ -8,6 +8,7 @@
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
 #import "HynisBackground.h"
+#import "HynisTheme.h"
 #import "LauncherPreferences.h"
 #import "MinecraftResourceDownloadTask.h"
 #import "MinecraftResourceUtils.h"
@@ -88,7 +89,7 @@ static void *ProgressObserverContext = &ProgressObserverContext;
                                                                  action:@selector(performInstallOrShowDetails:)];
         self.buttonInstallItem.enabled = NO;
         dispatch_async(dispatch_get_main_queue(), ^{
-            self.buttonInstallItem.buttonGlassView.backgroundColor = [UIColor colorWithRed:64/255.0 green:164/255.0 blue:223/255.0 alpha:0.5];
+            self.buttonInstallItem.buttonGlassView.backgroundColor = [[HynisTheme accentColor] colorWithAlphaComponent:0.5];
         });
         [textFieldContainer addSubview:self.versionTextField];
         UIBarButtonItem *textFieldItem = [[UIBarButtonItem alloc] initWithCustomView:textFieldContainer];
@@ -101,10 +102,10 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         setButtonPointerInteraction(self.buttonInstall);
         [self.buttonInstall setTitle:localize(@"Play", nil) forState:UIControlStateNormal];
         self.buttonInstall.autoresizingMask = AUTORESIZE_MASKS;
-        self.buttonInstall.backgroundColor = [UIColor colorWithRed:64/255.0 green:164/255.0 blue:223/255.0 alpha:1.0];
+        self.buttonInstall.backgroundColor = [HynisTheme accentColor];
         self.buttonInstall.layer.cornerRadius = 5;
         self.buttonInstall.frame = CGRectMake(self.toolbar.frame.size.width * 0.8, 4, self.toolbar.frame.size.width * 0.2, self.toolbar.frame.size.height - 8);
-        self.buttonInstall.tintColor = UIColor.whiteColor;
+        self.buttonInstall.tintColor = [HynisTheme accentForegroundColor];
         self.buttonInstall.enabled = NO;
         [self.buttonInstall addTarget:self action:@selector(performInstallOrShowDetails:) forControlEvents:UIControlEventPrimaryActionTriggered];
         [targetToolbar addSubview:self.progressViewMain];
@@ -152,8 +153,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
 
 - (void)pushViewController:(UIViewController *)viewController animated:(BOOL)animated {
     [super pushViewController:viewController animated:animated];
-    // Screens pushed later also let the launcher background show through.
-    [HynisBackground applyTransparencyToView:viewController.view];
+    // Screens pushed later get the launcher theme, or the background when one is set.
+    [HynisBackground applyTransparencyToScreen:viewController];
 }
 
 - (void)setViewControllers:(NSArray<UIViewController *> *)viewControllers animated:(BOOL)animated {

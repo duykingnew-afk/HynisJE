@@ -146,6 +146,7 @@ add_executable(Hynis
   ElyLoginViewController.m
   HynisBackground.m
   HynisBackgroundSettingsViewController.m
+  HynisTheme.m
   FileListViewController.m
   GameSurfaceView.m
   JavaGUIViewController.m

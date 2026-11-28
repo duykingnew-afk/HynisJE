@@ -27,6 +27,16 @@ typedef NS_ENUM(NSInteger, HynisBackgroundMediaRow) {
 
 @implementation HynisBackgroundSettingsViewController
 
+- (instancetype)init {
+    // The same grouped look as the other settings panes.
+    return [super initWithStyle:UITableViewStyleInsetGrouped];
+}
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [HynisBackground applyTransparencyToScreen:self];
+}
+
 - (void)viewDidLoad {
     [super viewDidLoad];
     self.title = localize(@"preference.title.background", nil);

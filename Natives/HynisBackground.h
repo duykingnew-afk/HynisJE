@@ -9,9 +9,11 @@
 + (void)installInView:(UIView *)host;
 // Applies the saved settings again, after a background was chosen, removed or changed.
 + (void)reload;
-// Makes table views, cells, bars and controller root views of a launcher screen see-through while a background
-// is set. Does nothing when no background is set, except resetting bars.
+// Styles the bars, table views and controller root views under root. While a background is set they are
+// see-through; otherwise they get the Witch theme colors. Call it again when the background changes.
 + (void)applyTransparencyToView:(UIView *)root;
+// The same for one screen, using its own navigation stack. Sheets presented over the launcher stay opaque.
++ (void)applyTransparencyToScreen:(UIViewController *)screen;
 // Stops playback while a game is running, and resumes it afterwards.
 + (void)pause;
 + (void)resume;

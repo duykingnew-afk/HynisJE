@@ -4,6 +4,7 @@
 #import "DBNumberedSlider.h"
 #import "LauncherNavigationController.h"
 #import "LauncherMenuViewController.h"
+#import "HynisBackground.h"
 #import "LauncherPreferences.h"
 #import "PLPrefTableViewController.h"
 #import "UIKit+hook.h"
@@ -51,6 +52,7 @@
 
 - (void)viewWillAppear:(BOOL)animated {
     [super viewWillAppear:animated];
+    [HynisBackground applyTransparencyToScreen:self];
 
     // Put navigation buttons back in place if we're first of the navigation controller
     if (self.hasDetail && self.navigationController) {

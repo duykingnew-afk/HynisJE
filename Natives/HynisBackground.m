@@ -1,5 +1,6 @@
 #import <AVFoundation/AVFoundation.h>
 #import "HynisBackground.h"
+#import "HynisTheme.h"
 #import "LauncherPreferences.h"
 #import "utils.h"
 
@@ -288,33 +289,38 @@ static NSString *storedPath(NSString *key) {
     [self makeViewTreeTransparent:[self hasBackground] view:root host:background.host skipped:background.container];
 }
 
++ (void)applyTransparencyToScreen:(UIViewController *)screen {
+    HynisBackground *background = self.shared;
+    // Only screens inside the launcher show the background. A sheet presented over them gets the plain theme.
+    BOOL inLauncher = screen.splitViewController != nil;
+    UIView *root = screen.navigationController ? screen.navigationController.view : screen.view;
+    [self makeViewTreeTransparent:([self hasBackground] && inLauncher) view:root host:background.host skipped:background.container];
+}
+
 + (void)makeViewTreeTransparent:(BOOL)transparent view:(UIView *)view host:(UIView *)host skipped:(UIView *)skipped {
     if (!view || view == skipped) return;
 
     if ([view isKindOfClass:UINavigationBar.class]) {
-        UINavigationBar *bar = (UINavigationBar *)view;
-        UIImage *blank = transparent ? [[UIImage alloc] init] : nil;
-        [bar setBackgroundImage:blank forBarMetrics:UIBarMetricsDefault];
-        bar.shadowImage = blank;
+        [HynisTheme styleNavigationBar:(UINavigationBar *)view transparent:transparent];
     } else if ([view isKindOfClass:UIToolbar.class]) {
-        UIToolbar *toolbar = (UIToolbar *)view;
-        UIImage *blank = transparent ? [[UIImage alloc] init] : nil;
-        [toolbar setBackgroundImage:blank forToolbarPosition:UIBarPositionAny barMetrics:UIBarMetricsDefault];
-        [toolbar setShadowImage:blank forToolbarPosition:UIBarPositionAny];
-    } else if (transparent && view != host) {
-        if ([view isKindOfClass:UITableViewCell.class]) {
-            view.backgroundColor = UIColor.clearColor;
-            if (@available(iOS 14.0, *)) {
-                ((UITableViewCell *)view).backgroundConfiguration = UIBackgroundConfiguration.clearConfiguration;
-            }
-        } else if ([view isKindOfClass:UITableView.class] || [view isKindOfClass:UICollectionView.class]) {
-            view.backgroundColor = UIColor.clearColor;
-        } else {
-            // The root view of a view controller, i.e. a whole screen.
-            UIResponder *owner = view.nextResponder;
-            if ([owner isKindOfClass:UIViewController.class] && ((UIViewController *)owner).view == view) {
-                view.backgroundColor = UIColor.clearColor;
-            }
+        [HynisTheme styleToolbar:(UIToolbar *)view transparent:transparent];
+    } else if (view == host) {
+        // The base layer under the video keeps the theme color, the video is drawn over it.
+        view.backgroundColor = [HynisTheme backgroundColor];
+    } else if ([view isKindOfClass:UITableView.class]) {
+        UITableView *table = (UITableView *)view;
+        // Plain lists are sidebars, grouped lists sit on the main background.
+        UIColor *color = transparent ? UIColor.clearColor
+            : (table.style == UITableViewStylePlain ? [HynisTheme sidebarColor] : [HynisTheme backgroundColor]);
+        table.backgroundColor = color;
+        table.separatorColor = [HynisTheme separatorColor];
+    } else if ([view isKindOfClass:UICollectionView.class]) {
+        view.backgroundColor = transparent ? UIColor.clearColor : [HynisTheme backgroundColor];
+    } else {
+        // The root view of a view controller, i.e. a whole screen.
+        UIResponder *owner = view.nextResponder;
+        if ([owner isKindOfClass:UIViewController.class] && ((UIViewController *)owner).view == view) {
+            view.backgroundColor = transparent ? UIColor.clearColor : [HynisTheme backgroundColor];
         }
     }
 

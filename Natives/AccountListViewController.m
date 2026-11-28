@@ -4,6 +4,7 @@
 #import "AccountListViewController.h"
 #import "ElyLoginViewController.h"
 #import "AFNetworking.h"
+#import "HynisBackground.h"
 #import "LauncherPreferences.h"
 #import "UIImageView+AFNetworking.h"
 #import "ios_uikit_bridge.h"
@@ -17,6 +18,11 @@
 @end
 
 @implementation AccountListViewController
+
+- (void)viewWillAppear:(BOOL)animated {
+    [super viewWillAppear:animated];
+    [HynisBackground applyTransparencyToScreen:self];
+}
 
 - (void)viewDidLoad {
     [super viewDidLoad];
