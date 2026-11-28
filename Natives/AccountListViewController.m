@@ -2,6 +2,7 @@
 
 #import "authenticator/BaseAuthenticator.h"
 #import "AccountListViewController.h"
+#import "ElyLoginViewController.h"
 #import "AFNetworking.h"
 #import "LauncherPreferences.h"
 #import "UIImageView+AFNetworking.h"
@@ -68,6 +69,8 @@
         // Remove the prefix "Demo."
         cell.textLabel.text = [selected[@"username"] substringFromIndex:5];
         cell.detailTextLabel.text = localize(@"login.option.demo", nil);
+    } else if ([selected[@"accountType"] isEqualToString:@"elyby"]) {
+        cell.detailTextLabel.text = localize(@"account.type.ely", nil);
     } else if (selected[@"xboxGamertag"] == nil) {
         cell.detailTextLabel.text = localize(@"login.option.local", nil);
     } else {
@@ -116,6 +119,10 @@
         if (xuid) {
             [MicrosoftAuthenticator clearTokenDataOfProfile:xuid];
         }
+        NSString *profileId = self.accountList[indexPath.row][@"profileId"];
+        if ([self.accountList[indexPath.row][@"accountType"] isEqualToString:@"elyby"] && profileId) {
+            [ElyAuthenticator clearTokenDataOfProfile:profileId];
+        }
         [fm removeItemAtPath:path error:nil];
         [self.accountList removeObjectAtIndex:indexPath.row];
         [tableView deleteRowsAtIndexPaths:@[indexPath] withRowAnimation:UITableViewRowAnimationFade];
@@ -150,6 +157,10 @@
         [self actionLoginLocal:sender];
     }];
     [picker addAction:actionLocal];
+    UIAlertAction *actionEly = [UIAlertAction actionWithTitle:localize(@"login.option.ely", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+        [self actionLoginEly:sender];
+    }];
+    [picker addAction:actionEly];
     UIAlertAction *cancel = [UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil];
     [picker addAction:cancel];
 
@@ -192,6 +203,34 @@
     }]];
     [controller addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:controller animated:YES completion:nil];
+}
+
+- (void)actionLoginEly:(UITableViewCell *)sender {
+    NSURL *url = [ElyAuthenticator oauthAuthorizeURL];
+    if (url == nil) {
+        showDialog(localize(@"login.ely.notConfigured.title", nil), localize(@"login.ely.notConfigured.message", nil));
+        return;
+    }
+
+    [ElyLoginViewController presentWithURL:url from:self completion:^(NSString *code, NSString *errorMessage) {
+        if (code == nil) {
+            if (errorMessage != nil) {
+                showDialog(localize(@"Error", nil), errorMessage);
+            }
+            return;
+        }
+
+        self.modalInPresentation = YES;
+        self.tableView.userInteractionEnabled = NO;
+        [self addActivityIndicatorTo:sender];
+
+        id callback = ^(id status, BOOL success) {
+            dispatch_async(dispatch_get_main_queue(), ^(){
+                [self callbackMicrosoftAuth:status success:success forCell:sender];
+            });
+        };
+        [[[ElyAuthenticator alloc] initWithOAuthCode:code] loginWithCallback:callback];
+    }];
 }
 
 - (void)actionLoginMicrosoft:(UITableViewCell *)sender {
@@ -265,12 +304,23 @@
             self.modalInPresentation = NO;
             self.tableView.userInteractionEnabled = YES;
             [self removeActivityIndicatorFrom:cell];
-            cell.detailTextLabel.text = [status localizedDescription];
-            NSData *errorData = ((NSError *)status).userInfo[AFNetworkingOperationFailingURLResponseDataErrorKey];
-            NSString *errorStr = [[NSString alloc] initWithData:errorData encoding:NSUTF8StringEncoding];
-            NSLog(@"[MSA] Error: %@", errorStr);
-            showDialog(localize(@"Error", nil), errorStr);
+            if ([status isKindOfClass:NSError.class]) {
+                cell.detailTextLabel.text = [status localizedDescription];
+                NSData *errorData = ((NSError *)status).userInfo[AFNetworkingOperationFailingURLResponseDataErrorKey];
+                NSString *errorStr = [[NSString alloc] initWithData:errorData encoding:NSUTF8StringEncoding];
+                NSLog(@"[MSA] Error: %@", errorStr);
+                showDialog(localize(@"Error", nil), errorStr ?: [status localizedDescription]);
+            } else {
+                // Ely.by reports failures as plain messages.
+                cell.detailTextLabel.text = [status description];
+                showDialog(localize(@"Error", nil), [status description]);
+            }
         }
+    } else if (!success) {
+        // Failed without a message (the error was already shown): make the sheet usable again.
+        self.modalInPresentation = NO;
+        self.tableView.userInteractionEnabled = YES;
+        [self removeActivityIndicatorFrom:cell];
     } else if (success) {
         self.whenItemSelected();
         [self removeActivityIndicatorFrom:cell];

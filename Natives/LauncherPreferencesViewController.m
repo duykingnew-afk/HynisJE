@@ -7,6 +7,7 @@
 #import "LauncherPreferences.h"
 #import "LauncherPreferencesViewController.h"
 #import "LauncherPrefContCfgViewController.h"
+#import "HynisBackgroundSettingsViewController.h"
 #import "LauncherPrefManageJREViewController.h"
 #import "UIKit+hook.h"
 
@@ -56,6 +57,12 @@
         @[
             // General settings
             @{@"icon": @"cube"},
+            @{@"key": @"background",
+              @"icon": @"photo.on.rectangle",
+              @"type": self.typeChildPane,
+              @"canDismissWithSwipe": @YES,
+              @"class": HynisBackgroundSettingsViewController.class
+            },
             @{@"key": @"check_sha",
               @"hasDetail": @YES,
               @"icon": @"lock.shield",

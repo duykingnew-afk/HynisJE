@@ -1,0 +1,17 @@
+// Ely.by OAuth configuration for HynisJE.
+//
+// Copy this file to ElyConfig.h in the same folder and fill in your own values.
+// ElyConfig.h is git-ignored, so keep real values out of commits.
+//
+// 1. Create an application at https://account.ely.by/dev/applications (type: Website).
+// 2. Register the redirect URI below as one of its redirect URIs.
+//    The login web view intercepts that URI, so the page does not need to exist.
+// 3. Put the client ID, client secret and redirect URI here.
+//
+// Without these values the Ely.by login option shows a "not configured" message.
+
+#pragma once
+
+#define HYNIS_ELY_OAUTH_CLIENT_ID     @""
+#define HYNIS_ELY_OAUTH_CLIENT_SECRET @""
+#define HYNIS_ELY_OAUTH_REDIRECT_URI  @"http://localhost/hynis-ely"

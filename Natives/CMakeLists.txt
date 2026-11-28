@@ -105,6 +105,7 @@ add_executable(Hynis
   authenticator/BaseAuthenticator.m
   authenticator/LocalAuthenticator.m
   authenticator/MicrosoftAuthenticator.m
+  authenticator/ElyAuthenticator.m
 
   ctxbridges/gl_bridge.m
   ctxbridges/mgl_bridge.m
@@ -142,6 +143,9 @@ add_executable(Hynis
   CustomControlsViewController.m
   CustomControlsViewController+UndoManager.m
   DownloadProgressViewController.m
+  ElyLoginViewController.m
+  HynisBackground.m
+  HynisBackgroundSettingsViewController.m
   FileListViewController.m
   GameSurfaceView.m
   JavaGUIViewController.m

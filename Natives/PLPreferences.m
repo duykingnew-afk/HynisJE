@@ -97,6 +97,13 @@
         }.mutableCopy;
         // TODO: isolate this or add account picker into profile editor(?)
         defaults[@"internal"][@"selected_account"] = @"";
+        defaults[@"internal"][@"ely_client_token"] = @"";
+        // Launcher background, see HynisBackground. The video sound is on by default, like Witch Launcher.
+        defaults[@"background"] = @{
+            @"video_path": @"",
+            @"image_path": @"",
+            @"video_sound": @YES
+        }.mutableCopy;
     }
 
     return defaults;

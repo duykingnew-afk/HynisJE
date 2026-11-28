@@ -7,6 +7,7 @@
 #import "JavaGUIViewController.h"
 #import "LauncherMenuViewController.h"
 #import "LauncherNavigationController.h"
+#import "HynisBackground.h"
 #import "LauncherPreferences.h"
 #import "MinecraftResourceDownloadTask.h"
 #import "MinecraftResourceUtils.h"
@@ -132,7 +133,8 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         name:@"InstallModpack"
         object:nil];
 
-    if ([BaseAuthenticator.current isKindOfClass:MicrosoftAuthenticator.class]) {
+    if ([BaseAuthenticator.current isKindOfClass:MicrosoftAuthenticator.class] ||
+        [BaseAuthenticator.current isKindOfClass:ElyAuthenticator.class]) {
         // Perform token refreshment on startup
         [self setInteractionEnabled:NO forDownloading:NO];
         id callback = ^(id status, BOOL success) {
@@ -146,6 +148,12 @@ static void *ProgressObserverContext = &ProgressObserverContext;
         };
         [BaseAuthenticator.current refreshTokenWithCallback:callback];
     }
+}
+
+- (void)pushViewController:(UIViewController *)viewController animated:(BOOL)animated {
+    [super pushViewController:viewController animated:animated];
+    // Screens pushed later also let the launcher background show through.
+    [HynisBackground applyTransparencyToView:viewController.view];
 }
 
 - (void)setViewControllers:(NSArray<UIViewController *> *)viewControllers animated:(BOOL)animated {

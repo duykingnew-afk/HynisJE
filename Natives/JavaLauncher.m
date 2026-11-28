@@ -17,6 +17,7 @@
 #import "MinecraftOptionUtils.h"
 #import "PLLogOutputView.h"
 #import "PLProfiles.h"
+#import "authenticator/BaseAuthenticator.h"
 
 #define fm NSFileManager.defaultManager
 
@@ -265,6 +266,10 @@ int launchJVM(NSString *username, id launchTarget, int width, int height, int mi
     }
     if (getPrefBool(@"video.fix_simple_voice_chat")) {
         margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@/patchsvc.jar=", librariesPath].UTF8String;
+    }
+    // Ely.by accounts need authlib-injector so the game authenticates against authserver.ely.by
+    if ([BaseAuthenticator.current.authData[@"accountType"] isEqualToString:@"elyby"]) {
+        margv[++margc] = [NSString stringWithFormat:@"-javaagent:%@/authlib-injector.jar=ely.by", librariesPath].UTF8String;
     }
 
     // Workaround random stack guard allocation crashes

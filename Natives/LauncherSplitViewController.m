@@ -2,6 +2,7 @@
 #import "LauncherMenuViewController.h"
 #import "LauncherProfilesViewController.h"
 #import "LauncherNavigationController.h"
+#import "HynisBackground.h"
 #import "LauncherPreferences.h"
 #import "utils.h"
 
@@ -30,6 +31,14 @@ extern NSMutableDictionary *prefDict;
     [self changeDisplayModeForSize:self.view.frame.size];
     
     self.maximumPrimaryColumnWidth = self.view.bounds.size.width * 0.95;
+
+    [HynisBackground installInView:self.view];
+}
+
+- (void)viewDidAppear:(BOOL)animated {
+    [super viewDidAppear:animated];
+    // The screens inside are created lazily, so the transparency pass runs every time this view appears.
+    [HynisBackground applyTransparencyToView:self.view];
 }
 
 - (void)splitViewController:(UISplitViewController *)svc willChangeToDisplayMode:(UISplitViewControllerDisplayMode)displayMode {

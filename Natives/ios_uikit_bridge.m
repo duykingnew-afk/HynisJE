@@ -3,6 +3,7 @@
 #import "SceneDelegate.h"
 #import "LauncherNavigationController.h"
 #import "LauncherPreferences.h"
+#import "HynisBackground.h"
 #import "LauncherSplitViewController.h"
 #import "PLLogOutputView.h"
 #import "SurfaceViewController.h"
@@ -118,6 +119,8 @@ void UIKit_launchMinecraftSurfaceVC(UIWindow* window, NSDictionary* metadata) {
         } completion:^(BOOL b){
             [window resignKeyWindow];
             window.alpha = 1;
+            // Stop the launcher background video while the game uses the screen.
+            [HynisBackground pause];
             window.rootViewController = [[SurfaceViewController alloc] initWithMetadata:metadata];
             [window makeKeyAndVisible];
         }];
@@ -148,6 +151,7 @@ void UIKit_returnToSplitView() {
             } else {
                 window.rootViewController = [[LauncherSplitViewController alloc] initWithStyle:UISplitViewControllerStyleDoubleColumn];
             }
+            [HynisBackground resume];
             [window makeKeyAndVisible];
         }];
     });
