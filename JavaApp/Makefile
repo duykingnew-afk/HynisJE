@@ -1,3 +1,8 @@
+# Every class rule writes into the shared build/classes folder, and javac also writes the classes it compiles
+# implicitly there (the source folders are on the classpath). Parallel runs can then leave empty class files,
+# so this makefile always runs one job at a time.
+.NOTPARALLEL:
+
 # Prerequisite variables
 SOURCEDIR := src
 OUTPUTDIR := build
