@@ -123,7 +123,7 @@ static NSString *elyErrorMessage(NSError *error) {
 
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
     manager.requestSerializer = AFJSONRequestSerializer.serializer;
-    [manager POST:[NSString stringWithFormat:@"%@/auth/authenticate", kElyAuthBaseURL] parameters:data progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
+    [manager POST:[NSString stringWithFormat:@"%@/auth/authenticate", kElyAuthBaseURL] parameters:data headers:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
         self.authData[@"accountType"] = @"elyby";
         self.authData[@"accessToken"] = response[@"accessToken"];
         self.authData[@"clientToken"] = response[@"clientToken"] ?: [ElyAuthenticator deviceClientToken];
@@ -161,7 +161,7 @@ static NSString *elyErrorMessage(NSError *error) {
     };
 
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
-    [manager POST:kElyOAuthTokenURL parameters:data progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
+    [manager POST:kElyOAuthTokenURL parameters:data headers:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
         self.pendingRefreshToken = response[@"refresh_token"];
         self.authData[@"accessToken"] = response[@"access_token"];
         long expiresIn = response[@"expires_in"] ? [response[@"expires_in"] longValue] : 86400;
@@ -177,7 +177,7 @@ static NSString *elyErrorMessage(NSError *error) {
 
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
     [manager.requestSerializer setValue:[NSString stringWithFormat:@"Bearer %@", self.authData[@"accessToken"]] forHTTPHeaderField:@"Authorization"];
-    [manager GET:kElyOAuthUserinfoURL parameters:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
+    [manager GET:kElyOAuthUserinfoURL parameters:nil headers:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
         self.authData[@"accountType"] = @"elyby";
         self.authData[@"profileId"] = dashedUUID(response[@"uuid"]);
         self.authData[@"oldusername"] = self.authData[@"username"];
@@ -208,7 +208,7 @@ static NSString *elyErrorMessage(NSError *error) {
     };
 
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
-    [manager POST:kElyOAuthTokenURL parameters:data progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
+    [manager POST:kElyOAuthTokenURL parameters:data headers:nil progress:nil success:^(NSURLSessionDataTask *task, NSDictionary *response) {
         self.authData[@"accessToken"] = response[@"access_token"];
         if (response[@"refresh_token"]) self.pendingRefreshToken = response[@"refresh_token"];
         long expiresIn = response[@"expires_in"] ? [response[@"expires_in"] longValue] : 86400;
@@ -228,7 +228,7 @@ static NSString *elyErrorMessage(NSError *error) {
     NSDictionary *validateData = @{ @"accessToken": self.authData[@"accessToken"] };
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
     manager.requestSerializer = AFJSONRequestSerializer.serializer;
-    [manager POST:[NSString stringWithFormat:@"%@/auth/validate", kElyAuthBaseURL] parameters:validateData progress:nil success:^(NSURLSessionDataTask *task, id response) {
+    [manager POST:[NSString stringWithFormat:@"%@/auth/validate", kElyAuthBaseURL] parameters:validateData headers:nil progress:nil success:^(NSURLSessionDataTask *task, id response) {
         callback(nil, YES);
     } failure:^(NSURLSessionDataTask *task, NSError *error) {
         callback(localize(@"login.ely.progress.refresh", nil), YES);
@@ -240,7 +240,7 @@ static NSString *elyErrorMessage(NSError *error) {
         };
         AFHTTPSessionManager *refreshManager = AFHTTPSessionManager.manager;
         refreshManager.requestSerializer = AFJSONRequestSerializer.serializer;
-        [refreshManager POST:[NSString stringWithFormat:@"%@/auth/refresh", kElyAuthBaseURL] parameters:refreshData progress:nil success:^(NSURLSessionDataTask *task2, NSDictionary *response) {
+        [refreshManager POST:[NSString stringWithFormat:@"%@/auth/refresh", kElyAuthBaseURL] parameters:refreshData headers:nil progress:nil success:^(NSURLSessionDataTask *task2, NSDictionary *response) {
             self.authData[@"accessToken"] = response[@"accessToken"];
             if (response[@"selectedProfile"][@"name"]) {
                 self.authData[@"oldusername"] = self.authData[@"username"];
@@ -337,7 +337,7 @@ static NSString *elyErrorMessage(NSError *error) {
     };
     AFHTTPSessionManager *manager = AFHTTPSessionManager.manager;
     manager.requestSerializer = AFJSONRequestSerializer.serializer;
-    [manager POST:[NSString stringWithFormat:@"%@/auth/invalidate", kElyAuthBaseURL] parameters:data progress:nil success:nil failure:nil];
+    [manager POST:[NSString stringWithFormat:@"%@/auth/invalidate", kElyAuthBaseURL] parameters:data headers:nil progress:nil success:nil failure:nil];
 }
 
 @end

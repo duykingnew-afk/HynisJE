@@ -26,6 +26,8 @@ static NSString * const kPrefVideoSound = @"background.video_sound";
 @end
 
 @interface HynisBackground ()
+
++ (instancetype)shared;
 @property (nonatomic, weak) UIView *host;
 @property (nonatomic) UIView *container;
 @property (nonatomic) UIImageView *imageView;

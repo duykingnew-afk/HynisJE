@@ -57,7 +57,7 @@ extern NSString *ELY_OAUTH_REDIRECT_URI;
     void (^completion)(NSString *, NSString *) = self.completion;
     self.completion = nil;
 
-    UIViewController *presented = self.navigationController ?: self;
+    UIViewController *presented = self.navigationController ?: (UIViewController *)self;
     [presented dismissViewControllerAnimated:YES completion:^{
         if (completion) completion(code, errorMessage);
     }];
