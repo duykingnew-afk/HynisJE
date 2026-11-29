@@ -315,7 +315,10 @@
 // Check if the account has permission to download
 - (BOOL)checkAccessWithDialog:(BOOL)show {
     // for now
-    BOOL accessible = [BaseAuthenticator.current.authData[@"username"] hasPrefix:@"Demo."] || BaseAuthenticator.current.authData[@"xboxGamertag"] != nil;
+    // Online accounts can install the game: Microsoft accounts (they have a gamertag) and Ely.by accounts.
+    BOOL accessible = [BaseAuthenticator.current.authData[@"username"] hasPrefix:@"Demo."]
+        || BaseAuthenticator.current.authData[@"xboxGamertag"] != nil
+        || [BaseAuthenticator.current.authData[@"accountType"] isEqualToString:@"elyby"];
     if (!accessible) {
         [self.progress cancel];
         if (show) {

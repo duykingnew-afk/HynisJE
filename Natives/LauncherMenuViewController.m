@@ -304,6 +304,8 @@
         subtitle = localize(@"login.option.demo", nil);
         setenv("DEMO_LOCK", "1", 1);
         setenv("HYNIS_GAME_DIR", [NSString stringWithFormat:@"%s/.demo", getenv("HYNIS_HOME")].UTF8String, 1);
+    } else if ([selected[@"accountType"] isEqualToString:@"elyby"]) {
+        subtitle = localize(@"account.type.ely", nil);
     } else if (selected[@"xboxGamertag"] == nil) {
         subtitle = localize(@"login.option.local", nil);
     } else {
