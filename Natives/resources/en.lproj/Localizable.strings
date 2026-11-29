@@ -99,7 +99,16 @@
 "login.option.demo" = "Demo account";
 "login.option.microsoft" = "Microsoft account";
 "login.option.local" = "Local account";
-"login.option.ely" = "Ely.by account";
+"login.option.ely" = "Ely.by (browser)";
+"login.option.ely.password" = "Ely.by (username and password)";
+"login.ely.password.message" = "The password is used once to get a session token and is not saved.";
+"login.ely.field.account" = "Username or email";
+"login.ely.field.password" = "Password";
+"login.ely.field.totp" = "6-digit code";
+"login.ely.password.empty" = "Enter your Ely.by username and password.";
+"login.ely.totp.title" = "Two-factor code";
+"login.ely.totp.message" = "This account uses two-factor authentication. Enter the code from your authenticator app.";
+"login.ely.totp.empty" = "Enter the code from your authenticator app.";
 "login.ely.title" = "Ely.by sign in";
 "login.ely.notConfigured.title" = "Ely.by sign in is not configured";
 "login.ely.notConfigured.message" = "This build has no Ely.by OAuth application set up. Add Natives/Config/ElyConfig.h with your Ely.by credentials and build again.";

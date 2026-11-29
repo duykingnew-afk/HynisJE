@@ -39,6 +39,25 @@ jobs:
           cd Natives/external/MobileGL/3rdparty/glslang
           ./update_glslang_sources.py
 
+      - name: Write Ely.by OAuth config
+        # Optional. The browser sign-in needs these three repository secrets. Without them this step does nothing.
+        env:
+          ELY_CLIENT_ID: ${{ secrets.ELY_OAUTH_CLIENT_ID }}
+          ELY_CLIENT_SECRET: ${{ secrets.ELY_OAUTH_CLIENT_SECRET }}
+          ELY_REDIRECT_URI: ${{ secrets.ELY_OAUTH_REDIRECT_URI }}
+        run: |
+          if [ -n "$ELY_CLIENT_ID" ] && [ -n "$ELY_CLIENT_SECRET" ] && [ -n "$ELY_REDIRECT_URI" ]; then
+            {
+              echo "#pragma once"
+              printf '#define HYNIS_ELY_OAUTH_CLIENT_ID @"%s"\n' "$ELY_CLIENT_ID"
+              printf '#define HYNIS_ELY_OAUTH_CLIENT_SECRET @"%s"\n' "$ELY_CLIENT_SECRET"
+              printf '#define HYNIS_ELY_OAUTH_REDIRECT_URI @"%s"\n' "$ELY_REDIRECT_URI"
+            } > Natives/Config/ElyConfig.h
+            echo "Ely.by OAuth config written"
+          else
+            echo "Ely.by OAuth secrets not set, skipping"
+          fi
+
       - name: Build IPA
         run: |
           export PATH=/opt/homebrew/bin:$PATH

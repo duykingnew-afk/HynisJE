@@ -86,7 +86,16 @@
 "login.option.demo" = "Tài Khoản Demo";
 "login.option.microsoft" = "Tài khoản Microsoft";
 "login.option.local" = "Tài khoản nội bộ";
-"login.option.ely" = "Tài khoản Ely.by";
+"login.option.ely" = "Ely.by (trình duyệt)";
+"login.option.ely.password" = "Ely.by (tên và mật khẩu)";
+"login.ely.password.message" = "Mật khẩu chỉ dùng một lần để lấy phiên đăng nhập và không được lưu lại.";
+"login.ely.field.account" = "Tên người dùng hoặc email";
+"login.ely.field.password" = "Mật khẩu";
+"login.ely.field.totp" = "Mã 6 chữ số";
+"login.ely.password.empty" = "Hãy nhập tên người dùng và mật khẩu Ely.by.";
+"login.ely.totp.title" = "Mã xác thực hai bước";
+"login.ely.totp.message" = "Tài khoản này bật xác thực hai bước. Hãy nhập mã trong ứng dụng xác thực của bạn.";
+"login.ely.totp.empty" = "Hãy nhập mã trong ứng dụng xác thực.";
 "login.ely.title" = "Đăng nhập Ely.by";
 "login.ely.notConfigured.title" = "Chưa cấu hình đăng nhập Ely.by";
 "login.ely.notConfigured.message" = "Bản build này chưa có ứng dụng OAuth của Ely.by. Hãy thêm Natives/Config/ElyConfig.h với thông tin Ely.by của bạn rồi build lại.";

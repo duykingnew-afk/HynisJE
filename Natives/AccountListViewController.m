@@ -163,10 +163,17 @@
         [self actionLoginLocal:sender];
     }];
     [picker addAction:actionLocal];
-    UIAlertAction *actionEly = [UIAlertAction actionWithTitle:localize(@"login.option.ely", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
-        [self actionLoginEly:sender];
+    if ([ElyAuthenticator oauthAuthorizeURL] != nil) {
+        // Browser sign-in needs the Ely.by OAuth application, see Natives/Config/ElyConfig.h.
+        UIAlertAction *actionEly = [UIAlertAction actionWithTitle:localize(@"login.option.ely", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+            [self actionLoginEly:sender];
+        }];
+        [picker addAction:actionEly];
+    }
+    UIAlertAction *actionElyPassword = [UIAlertAction actionWithTitle:localize(@"login.option.ely.password", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction * _Nonnull action) {
+        [self actionLoginElyPassword:sender];
     }];
-    [picker addAction:actionEly];
+    [picker addAction:actionElyPassword];
     UIAlertAction *cancel = [UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil];
     [picker addAction:cancel];
 
@@ -206,6 +213,81 @@
             };
             [[[LocalAuthenticator alloc] initWithInput:usernameField.text] loginWithCallback:callback];
         }
+    }]];
+    [controller addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:controller animated:YES completion:nil];
+}
+
+// Ely.by name and password, the login that Yggdrasil launchers use. It needs no Ely.by application.
+- (void)actionLoginElyPassword:(UITableViewCell *)sender {
+    UIAlertController *controller = [UIAlertController alertControllerWithTitle:localize(@"login.option.ely.password", nil)
+                                                                         message:localize(@"login.ely.password.message", nil)
+                                                                  preferredStyle:UIAlertControllerStyleAlert];
+    [controller addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.placeholder = localize(@"login.ely.field.account", nil);
+        textField.keyboardType = UIKeyboardTypeEmailAddress;
+        textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        textField.autocorrectionType = UITextAutocorrectionTypeNo;
+        textField.clearButtonMode = UITextFieldViewModeWhileEditing;
+    }];
+    [controller addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.placeholder = localize(@"login.ely.field.password", nil);
+        textField.secureTextEntry = YES;
+        textField.autocapitalizationType = UITextAutocapitalizationTypeNone;
+        textField.autocorrectionType = UITextAutocorrectionTypeNo;
+        textField.clearButtonMode = UITextFieldViewModeWhileEditing;
+    }];
+    [controller addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *login = [controller.textFields[0].text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        NSString *password = controller.textFields[1].text;
+        if (login.length == 0 || password.length == 0) {
+            showDialog(localize(@"Error", nil), localize(@"login.ely.password.empty", nil));
+            return;
+        }
+        [self startElyPasswordLoginWithLogin:login password:password totp:nil cell:sender];
+    }]];
+    [controller addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
+    [self presentViewController:controller animated:YES completion:nil];
+}
+
+- (void)startElyPasswordLoginWithLogin:(NSString *)login password:(NSString *)password totp:(NSString *)totp cell:(UITableViewCell *)cell {
+    self.modalInPresentation = YES;
+    self.tableView.userInteractionEnabled = NO;
+    [self addActivityIndicatorTo:cell];
+
+    id callback = ^(id status, BOOL success) {
+        dispatch_async(dispatch_get_main_queue(), ^(){
+            if ([status isEqual:@"TOTP_REQUIRED"]) {
+                [self askElyTotpForLogin:login password:password cell:cell];
+            } else {
+                [self callbackMicrosoftAuth:status success:success forCell:cell];
+            }
+        });
+    };
+    [[[ElyAuthenticator alloc] initWithCredentials:login password:password totp:totp] loginWithCallback:callback];
+}
+
+// The account uses two-factor authentication: ask for the code and log in again with it.
+- (void)askElyTotpForLogin:(NSString *)login password:(NSString *)password cell:(UITableViewCell *)cell {
+    self.modalInPresentation = NO;
+    self.tableView.userInteractionEnabled = YES;
+    [self removeActivityIndicatorFrom:cell];
+
+    UIAlertController *controller = [UIAlertController alertControllerWithTitle:localize(@"login.ely.totp.title", nil)
+                                                                         message:localize(@"login.ely.totp.message", nil)
+                                                                  preferredStyle:UIAlertControllerStyleAlert];
+    [controller addTextFieldWithConfigurationHandler:^(UITextField *textField) {
+        textField.placeholder = localize(@"login.ely.field.totp", nil);
+        textField.keyboardType = UIKeyboardTypeNumberPad;
+        textField.textContentType = UITextContentTypeOneTimeCode;
+    }];
+    [controller addAction:[UIAlertAction actionWithTitle:localize(@"OK", nil) style:UIAlertActionStyleDefault handler:^(UIAlertAction *action) {
+        NSString *code = [controller.textFields[0].text stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceAndNewlineCharacterSet];
+        if (code.length == 0) {
+            showDialog(localize(@"Error", nil), localize(@"login.ely.totp.empty", nil));
+            return;
+        }
+        [self startElyPasswordLoginWithLogin:login password:password totp:code cell:cell];
     }]];
     [controller addAction:[UIAlertAction actionWithTitle:localize(@"Cancel", nil) style:UIAlertActionStyleCancel handler:nil]];
     [self presentViewController:controller animated:YES completion:nil];
